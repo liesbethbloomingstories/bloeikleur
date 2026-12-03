@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Bloeikleur Kids</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,500;1,700&family=Oswald:wght@400;500;600&family=Roboto:wght@300;400;500&display=swap">
+<style>
+/* Layout: één smalle kolom als werkboek, blobs in de hoeken, kaarten alleen waar iets te kiezen of te bewaren valt */
+:root{
+  --royal:#27449C; --royal-80:#4A63AE; --royal-40:#A9B5DA; --royal-10:#E6EAF5;
+  --portland:#F15F3E; --corn:#FED244; --mint:#B4DECD; --mint-l:#D8EDE2; --rose:#FEE2DF;
+  --paper:#FFFCFA; --card:#FFFFFF;
+  --f-display:"Playfair Display", Georgia, "Times New Roman", serif;
+  --f-label:"Oswald", "Arial Narrow", Arial, sans-serif;
+  --f-body:"Roboto", "Helvetica Neue", Arial, sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{background:var(--paper);color:var(--royal)}
+body{font-family:var(--f-body);font-weight:300;font-size:17px;line-height:1.6;overflow-x:hidden}
+.blob{position:fixed;z-index:0;pointer-events:none}
+.b1{width:340px;height:300px;background:var(--rose);border-radius:58% 42% 63% 37%/48% 61% 39% 52%;top:-120px;right:-110px}
+.b2{width:260px;height:240px;background:var(--mint-l);border-radius:42% 58% 35% 65%/56% 38% 62% 44%;bottom:-90px;left:-90px}
+.b3{width:120px;height:110px;background:var(--corn);opacity:.55;border-radius:63% 37% 54% 46%/45% 55% 45% 55%;bottom:60px;right:-40px}
+.wrap{position:relative;z-index:1;max-width:780px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:36px}
+.eyebrow{font-family:var(--f-label);font-weight:500;text-transform:uppercase;letter-spacing:.16em;font-size:13px;color:var(--portland)}
+.brand{font-family:var(--f-label);text-transform:uppercase;letter-spacing:.2em;font-size:13px;color:var(--royal)}
+h1,h2,h3{font-family:var(--f-display);font-weight:800;color:var(--royal);text-wrap:balance;margin:0}
+h1{font-size:clamp(44px,9vw,76px);line-height:1.02}
+h2{font-size:clamp(28px,5vw,38px);line-height:1.15}
+h3{font-size:22px;line-height:1.25}
+.tagline{font-family:var(--f-display);font-style:italic;font-weight:500;font-size:clamp(20px,3.4vw,25px);line-height:1.35;margin:14px 0 0}
+p{margin:0;max-width:62ch}
+.stack{display:flex;flex-direction:column;gap:18px}
+.btn{font-family:var(--f-label);text-transform:uppercase;letter-spacing:.14em;font-size:14px;font-weight:500;border:2px solid var(--royal);background:var(--royal);color:#fff;border-radius:999px;padding:13px 26px;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--royal)}
+.btn.accent{background:var(--portland);border-color:var(--portland)}
+.btn:disabled{opacity:.35;cursor:default;transform:none}
+.btn:focus-visible,.opt:focus-visible,.choice:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--corn);outline-offset:3px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--royal-80)}
+.small{font-size:14px}
+
+/* intro */
+.intro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.choice{text-align:left;background:var(--card);border:2px solid var(--royal-10);border-radius:22px;padding:20px;cursor:pointer;color:var(--royal);font:inherit;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,background .15s}
+.choice b{font-family:var(--f-display);font-weight:800;font-size:22px}
+.choice.on{border-color:var(--royal);background:var(--mint-l)}
+label.lbl{font-family:var(--f-label);text-transform:uppercase;letter-spacing:.14em;font-size:13px;display:block;margin-bottom:6px}
+input[type=text],textarea{width:100%;font:inherit;font-weight:400;color:var(--royal);background:var(--card);border:2px solid var(--royal-10);border-radius:14px;padding:12px 14px}
+textarea{min-height:90px;resize:vertical;font-size:15px}
+.method{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:6px}
+.method div{border-top:3px solid var(--portland);padding-top:8px}
+.method span{font-family:var(--f-label);text-transform:uppercase;letter-spacing:.12em;font-size:12px;display:block}
+.method strong{font-family:var(--f-display);font-weight:700;font-size:18px}
+
+/* quiz */
+.progress{height:6px;background:var(--royal-10);border-radius:6px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--portland);border-radius:6px;transition:width .3s}
+.qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.qtext{font-family:var(--f-display);font-weight:800;font-size:clamp(25px,4.6vw,34px);line-height:1.2;text-wrap:balance}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;font-weight:400;color:var(--royal);background:var(--card);border:2px solid var(--royal-10);border-radius:18px;padding:15px 16px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--royal-40)}
+.opt .rk{flex:0 0 34px;height:34px;border-radius:50%;border:2px solid var(--royal-40);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:17px}
+.opt.r1{border-color:var(--royal);background:var(--mint-l)}
+.opt.r1 .rk{background:var(--royal);border-color:var(--royal);color:#fff}
+.opt.r2{border-color:var(--royal-40);background:var(--rose)}
+.opt.r2 .rk{background:var(--portland);border-color:var(--portland);color:#fff}
+.swgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.pick{aspect-ratio:1;max-width:100%;border-radius:14px;border:1px solid rgba(39,68,156,.18);cursor:pointer;position:relative;padding:0;transition:transform .15s}
+.pick:hover{transform:scale(1.05)}
+.pick.on{outline:3px solid var(--royal);outline-offset:3px}
+.pick:focus-visible{outline:3px solid var(--corn);outline-offset:3px}
+.pick .rk{position:absolute;top:-9px;right:-9px;width:26px;height:26px;border-radius:50%;background:var(--portland);color:#fff;font-family:var(--f-display);font-weight:800;font-size:14px;display:grid;place-items:center}
+@media (max-width:640px){.swgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.hint{font-size:14px;color:var(--royal-80)}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+.interlude{background:var(--royal);color:#fff;border-radius:28px;padding:36px 28px;display:flex;flex-direction:column;gap:14px}
+.interlude h2,.interlude .eyebrow{color:#fff}
+.interlude .eyebrow{color:var(--corn)}
+
+/* result */
+section.res{margin-top:56px;display:flex;flex-direction:column;gap:18px}
+.hero{border-radius:32px;padding:34px 28px 30px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;min-height:280px;justify-content:flex-end}
+.hero .eyebrow{color:inherit;opacity:.85}
+.hero h1{color:inherit}
+.hero .role{font-family:var(--f-display);font-style:italic;font-weight:500;font-size:clamp(20px,3.6vw,26px)}
+.hero p{color:inherit;font-weight:400;margin-top:8px}
+.formula{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--f-label);text-transform:uppercase;letter-spacing:.14em;font-size:14px}
+.formula .pill{background:var(--card);border:2px solid var(--royal-10);border-radius:999px;padding:7px 14px;display:inline-flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:0 0 12px}
+.two{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:28px;align-items:center}
+.kite svg{width:100%;height:auto;display:block}
+dl.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 18px;margin:0}
+dl.facts dt{font-family:var(--f-label);text-transform:uppercase;letter-spacing:.12em;font-size:13px;color:var(--portland);padding-top:3px}
+dl.facts dd{margin:0}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar{display:grid;grid-template-columns:96px minmax(0,1fr) 34px;gap:12px;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+.bar .trk{height:12px;background:var(--royal-10);border-radius:12px;overflow:hidden}
+.bar .trk i{display:block;height:100%;border-radius:12px}
+.bar.top{font-weight:500}
+.print{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 18px minmax(0,1fr);gap:10px;align-items:stretch}
+.sw{border-radius:20px;padding:14px 12px;min-height:170px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;border:1px solid rgba(39,68,156,.12)}
+.sw .n{font-family:var(--f-display);font-weight:800;font-size:15px;opacity:.9}
+.sw .c{overflow-wrap:anywhere;hyphens:auto;font-family:var(--f-label);text-transform:uppercase;letter-spacing:.1em;font-size:15px;font-weight:600}
+.sw .k{font-size:13px;line-height:1.3;font-weight:400}
+.sep{display:flex;align-items:center;justify-content:center}
+.sep i{width:2px;height:70%;background:var(--royal-40);border-radius:2px}
+.box{border-radius:24px;padding:22px 22px}
+.box.mint{background:var(--mint-l)}
+.box.rose{background:var(--rose)}
+.quote{background:var(--royal);color:#fff;border-radius:24px;padding:26px 24px;font-family:var(--f-display);font-style:italic;font-weight:500;font-size:clamp(20px,3.4vw,25px);line-height:1.35}
+.code{font-family:"Roboto Mono",ui-monospace,Menlo,Consolas,monospace;font-size:16px;background:var(--card);border:2px dashed var(--royal-40);border-radius:14px;padding:12px 14px;word-break:break-all;user-select:all}
+.toast{font-size:14px;color:var(--portland);min-height:1.2em}
+
+/* group */
+.tbl-wrap{overflow-x:auto;border-radius:20px;border:2px solid var(--royal-10);background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+th{font-family:var(--f-label);text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:500;text-align:left;color:var(--portland);padding:12px 12px;border-bottom:2px solid var(--royal-10)}
+td{padding:11px 12px;border-bottom:1px solid var(--royal-10);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.mini{display:flex;gap:4px}
+.mini span{width:22px;height:22px;border-radius:7px;border:1px solid rgba(39,68,156,.15)}
+.mini span.bal{margin-left:8px;border-radius:50%}
+.x{background:none;border:0;color:var(--royal-80);cursor:pointer;font:inherit;font-size:20px;line-height:1;padding:4px 8px}
+.counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:5px 12px;background:var(--card);border:2px solid var(--royal-10);font-size:14px;font-weight:400}
+.chip.sm{font-size:13px;padding:3px 10px;margin-top:6px}
+.bp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.bpc{border-radius:22px;background:var(--card);border:2px solid var(--royal-10);padding:18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.bph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sq{width:18px;height:18px;border-radius:6px;border:1px solid rgba(39,68,156,.15);flex:0 0 18px}
+ol.qs{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+ol.qs li::marker{color:var(--portland);font-family:var(--f-display);font-weight:800}
+.begbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--rose);border-radius:16px;padding:10px 14px;font-size:14px}
+.small-btn{padding:8px 16px;font-size:12px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.duo .hero{min-width:0}
+@media (max-width:640px){.bp,.duo{grid-template-columns:1fr}}
+footer.sig{margin-top:64px;display:flex;justify-content:flex-end}
+footer.sig span{font-family:var(--f-display);font-style:italic;font-weight:700;font-size:22px}
+
+@media (max-width:640px){
+  .intro-grid,.counts{grid-template-columns:1fr}
+  .method{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two{grid-template-columns:1fr}
+  .kite{max-width:240px;margin:0 auto}
+  .print{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .print .sep{display:none}
+  .print .sw.balans{grid-column:1/-1;min-height:120px}
+  .bar{grid-template-columns:82px minmax(0,1fr) 30px}
+  dl.facts{grid-template-columns:1fr;gap:2px}
+  dl.facts dd{margin-bottom:10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.kopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kopts.many{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kopt{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;font:inherit;font-weight:400;font-size:17px;line-height:1.35;color:var(--royal);background:var(--card);border:3px solid var(--royal-10);border-radius:24px;padding:18px 12px;cursor:pointer;transition:border-color .15s,transform .15s;min-width:0}
+.kopt:hover{border-color:var(--royal-40);transform:translateY(-2px)}
+.kopt.on{border-color:var(--portland);background:var(--rose)}
+.kopt:focus-visible{outline:3px solid var(--corn);outline-offset:3px}
+.kopt .ic{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;color:var(--royal)}
+.kopt .ic svg{width:44px;height:44px}
+.kopts.many .kopt{padding:12px 10px;font-size:15px}.kopts.many .ic{width:54px;height:54px}.kopts.many .ic svg{width:34px;height:34px}
+.tabs{display:flex;gap:6px;background:var(--royal-10);border-radius:999px;padding:5px;max-width:460px}
+.tab{flex:1;font-family:var(--f-label);text-transform:uppercase;letter-spacing:.12em;font-size:13px;border:0;background:transparent;color:var(--royal);padding:10px 12px;border-radius:999px;cursor:pointer}
+.tab.on{background:var(--royal);color:#fff}
+.tab:focus-visible{outline:3px solid var(--corn);outline-offset:2px}
+.kidhero{min-height:300px}
+.kidhero h1{font-size:clamp(52px,12vw,88px)}
+.kidprint{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kp{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--royal-10);border-radius:20px;padding:14px;min-width:0}
+.kdot{width:38px;height:38px;border-radius:50%;flex:0 0 38px;border:1px solid rgba(39,68,156,.15)}
+.kdot.big{width:46px;height:46px;flex-basis:46px}
+@media (max-width:640px){.kidprint{grid-template-columns:1fr}.kopt{font-size:15px;padding:14px 8px}.kopt .ic{width:60px;height:60px}.kopt .ic svg{width:36px;height:36px}}
+</style>
+</head>
+<body>
+<div class="blob b1" aria-hidden="true"></div>
+<div class="blob b2" aria-hidden="true"></div>
+<div class="blob b3" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="top"><span class="brand">Blooming Stories</span><span class="eyebrow">Bloeikleur Kids</span></header>
+  <main id="app"></main>
+  <footer class="sig"><span>Blooming Stories</span></footer>
+</div>
+<script>
+/* ============ BASIS ============ */
+const EL=[{n:"Vuur"},{n:"Water"},{n:"Aarde"},{n:"Lucht"}];
+const OPP_E=[1,0,3,2], OPP_F=[4,5,9,7,0,1,8,3,6,2];
+/* kleurfamilies met kleuren: [kleur, volwassen naam, kindernaam, kinderzin, hex] in volgorde Vuur, Water, Aarde, Lucht */
+const FAM=[
+ {n:"Rood",w:"ambitie",hue:"#D7262E",dr:"Passie en ambitie",motto:"Succes trek je aan",t:[
+  ["Rood","De Winnaar","De Kampioen","Jij gaat ervoor en geeft niet snel op.","#D7262E"],
+  ["Bordeaux","De Kwaliteitsmaker","De Smaakmaker","Jij houdt van mooie dingen en doet alles met zorg.","#5E1F2A"],
+  ["Aubergine","De Raadgever","De Slimme Planner","Jij denkt goed na en weet hoe je iets voor elkaar krijgt.","#A63A3F"],
+  ["Koraal","De Katalysator","De Aanjager","Jij maakt iedereen enthousiast om mee te doen.","#EE8B7E"]]},
+ {n:"Oranje",w:"avontuur",hue:"#EE7623",dr:"Avontuur en plezier",motto:"Durf te spelen en te leven",t:[
+  ["Mandarijn","De Motivator","De Durfal","Jij durft alles en maakt van elke dag een avontuur.","#EE7623"],
+  ["Oranje","De Verkenner","De Gangmaker","Jij brengt plezier en iedereen wil met je meedoen.","#E88F4A"],
+  ["Siena","De Ontdekker","De Ontdekkingsreiziger","Jij wilt alles weten en gaat graag op pad.","#B5532E"],
+  ["Zalm","De Rebel","De Grappenmaker","Jij bent speels en laat iedereen lachen.","#F4C3B0"]]},
+ {n:"Geel",w:"helderheid",hue:"#F2C618",dr:"Identiteit en duidelijkheid",motto:"Laat zien wie je bent en wat je wilt",t:[
+  ["Geel","De Leermeester","De Kenner","Jij weet veel en vertelt het graag.","#F5D10F"],
+  ["Vanillegeel","De Optimist","De Vrolijkerd","Jij ziet altijd de zonnige kant.","#F6E79A"],
+  ["Okergeel","De Wijze","De Kleine Professor","Jij denkt diep na en weet heel veel.","#DCAA2C"],
+  ["Crème","De Adviseur","De Zonnestraal","Jij bent eerlijk en vrolijk en helpt anderen op weg.","#F7F1DC"]]},
+ {n:"Turkoois",w:"creativiteit",hue:"#2E9BC6",dr:"Creativiteit en vernieuwing",motto:"Innovatief verbinding maken",t:[
+  ["Cyaan","De Trendsetter","De Bedenker","Jij hebt altijd als eerste een nieuw idee.","#1E8FD5"],
+  ["Turkoois","De Ontwerper","De Kunstenaar","Jij maakt van alles iets moois en eigens.","#3A9CC4"],
+  ["Petrol","De Creatieve Denker","De Slimme Maker","Jij bedenkt iets nieuws en zorgt dat het ook werkt.","#1D6378"],
+  ["Mint","De Creatieve Ondernemer","De Uitvinder","Jij hebt altijd nieuwe ideeën en neemt anderen mee in je plannen.","#B6DDD3"]]},
+ {n:"Groen",w:"harmonie",hue:"#2E8B3E",dr:"Harmonie en balans",motto:"Relaties zijn belangrijk",t:[
+  ["Groen","De Teamleider","De Teamkapitein","Jij zorgt dat het team samen wint.","#2E8B3E"],
+  ["Olijfgroen","De Verbinder","De Goede Vriend","Jij luistert en bent er altijd voor een ander.","#8E8A3C"],
+  ["Smaragd","De Vredestichter","De Vredemaker","Jij zorgt dat iedereen weer vrienden is.","#1F5E45"],
+  ["Limegroen","De Ontwikkelaar","De Aanmoediger","Jij helpt anderen om beter te worden.","#C9D63A"]]},
+ {n:"Blauw",w:"leiderschap",hue:"#2F5DAA",dr:"Communicatie en leiderschap",motto:"Vertel het een ander",t:[
+  ["Kobalt","De Leider","De Kapitein","Jij neemt de leiding en weet waar het heen gaat.","#1F4E9C"],
+  ["Blauw","De Organisator","De Regelaar","Jij zorgt dat alles goed geregeld is.","#4A7FC1"],
+  ["Indigo","De Visionair","De Vooruitkijker","Jij denkt verder vooruit dan anderen.","#1E2F4F"],
+  ["Lichtblauw","De Communicator","De Verteller","Jij vertelt graag en goed.","#C6DDEB"]]},
+ {n:"Zwart-Wit",w:"eigen kracht",hue:"#5A5C63",dr:"Onafhankelijkheid en continuïteit",motto:"Eigen kracht als basis",t:[
+  ["Zwart","De Zelfstandige","De Eigen Baas","Jij doet het graag op je eigen manier.","#232428"],
+  ["Grijs","De Professional","De Speurneus","Jij let goed op en ziet alles.","#9A9A9C"],
+  ["Antraciet","De Rots","De Rots","Jij blijft rustig, ook als het spannend wordt.","#4A4B4E"],
+  ["Wit","De Coach","De Scheidsrechter","Jij bent eerlijk en kijkt naar iedereen.","#FAFAF7"]]},
+ {n:"Bruin",w:"vakwerk",hue:"#7A4A26",dr:"Discipline en realisatie",motto:"Handen uit de mouwen",t:[
+  ["Kastanjebruin","De Regisseur","De Doorzetter","Jij maakt af waar je aan begint.","#6B3A1F"],
+  ["Taupe","De Vakman","De Klusser","Jij kunt goed dingen maken en repareren.","#8A7B66"],
+  ["Chocoladebruin","De Grondlegger","De Bouwer","Jij bouwt stevig en precies volgens plan.","#3E2A1E"],
+  ["Camel","De Aanpakker","De Aanpakker","Jij pakt alles vrolijk aan.","#D2A35F"]]},
+ {n:"Roze",w:"zorg",hue:"#C9356E",dr:"Liefde en zorgzaamheid",motto:"Open je hart en laat liefde stromen",t:[
+  ["Magenta","De Initiator","De Superhelper","Jij helpt met heel veel energie.","#C2185B"],
+  ["Roze","De Verzorger","De Knuffelaar","Jij zorgt dat iedereen zich fijn voelt.","#C85F86"],
+  ["Cerise","De Steunpilaar","De Beschermer","Jij staat klaar voor wie het nodig heeft.","#A8285A"],
+  ["Lichtroze","De Ondersteuner","De Lieverd","Jij bent zacht en lief voor iedereen.","#F2C9D6"]]},
+ {n:"Paars",w:"verbeelding",hue:"#6A2A8A",dr:"Intuïtie en verbeelding",motto:"Vertrouw op je gevoel",t:[
+  ["Purper","De Artistieke Ondernemer","De Artiest","Jij maakt dingen die niemand anders kan bedenken.","#7E1B6E"],
+  ["Lavendel","De Rustgever","De Rustige Dromer","Jij bent rustig en lief en droomt graag weg.","#8E8CC0"],
+  ["Paars","De Gids","De Tovenaar","Jij hebt grote ideeën en gelooft erin.","#2A2A7E"],
+  ["Lila","De Bezieler","De Dromer","Jij zit vol fantasie en verhalen.","#C8C2E0"]]}
+];
+/* teksten voor kind en ouder per familie */
+const KF=[
+ {kid:"Jij gaat ervoor! Je wilt het beste uit jezelf halen en je geeft niet snel op.",kidbal:"even vol gas te geven",
+  drijft:"Rood wil iets bereiken. Je kind zet zich vol in, wil graag winnen en voelt zich trots als iets lukt.",
+  speelt:"Speelt het liefst spelletjes met een doel of een winnaar. Leert snel als er een uitdaging in zit: wie is het eerst klaar, hoe hoog kom je?",
+  nodig:"Uitdagingen die net iets moeilijker zijn, en complimenten voor de inzet. Ook als het niet lukt.",
+  door:"Kan flink balen bij verliezen en in de haast anderen voorbijlopen.",
+  aan:"Geef een duidelijk doel, maak er een wedstrijdje van en vier samen wat er gelukt is.",balP:"focus en vaart"},
+ {kid:"Jij durft van alles! Voor jou is elke dag een avontuur.",kidbal:"lekker te spelen en plezier te maken",
+  drijft:"Oranje wil beleven. Je kind is nieuwsgierig, durft veel en wil overal plezier in hebben.",
+  speelt:"Speelt het liefst buiten, met afwisseling en een beetje spanning. Leert door te doen en te ontdekken.",
+  nodig:"Ruimte om te ontdekken, beweging en een volwassene die af en toe mee op avontuur gaat.",
+  door:"Regels kunnen knellen, en iets saais afmaken is lastig.",
+  aan:"Maak er een spel of avontuur van, doe samen iets onverwachts en lach om dingen die misgaan.",balP:"plezier en lucht"},
+ {kid:"Jij weet veel en vertelt het graag. Jij laat zien wie je bent!",kidbal:"te zeggen wat je wilt en wat je kunt",
+  drijft:"Geel wil weten en gezien worden. Je kind is leergierig, heeft een eigen mening en straalt als het iets kan laten zien.",
+  speelt:"Houdt van weetjes, puzzels en nieuwe dingen leren. Vertelt graag wat het weet en wat het ervan vindt.",
+  nodig:"Ruimte om te laten zien wat het kan, antwoord op al die vragen en oprechte complimenten.",
+  door:"Kan eigenwijs zijn en het lastig vinden om ongelijk te hebben.",
+  aan:"Vraag wat je kind ervan vindt, geef een taak waarin het kan laten zien wat het kan en zeg wat je goed vindt.",balP:"helderheid en zelfvertrouwen"},
+ {kid:"Jij zit vol ideeën en maakt de mooiste dingen. Jij bedenkt steeds iets nieuws!",kidbal:"iets nieuws te proberen",
+  drijft:"Turkoois wil maken en vernieuwen. Je kind is creatief, ondernemend en ziet overal mogelijkheden.",
+  speelt:"Knutselt, bouwt, verzint spelletjes en neemt anderen mee in zijn plannen. Leert het best als het iets zelf mag bedenken.",
+  nodig:"Spullen om mee te maken, vrijheid om het op eigen manier te doen en iemand die enthousiast meekijkt.",
+  door:"Begint aan veel tegelijk en maakt niet alles af. Opruimen en vaste routines kunnen lastig zijn.",
+  aan:"Laat je kind iets op eigen manier oplossen, knutsel samen of vraag: hoe zou jij het doen?",balP:"creativiteit en een frisse blik"},
+ {kid:"Jij bent een echte vriend. Jij zorgt dat iedereen erbij hoort.",kidbal:"rustig te worden en samen te doen",
+  drijft:"Groen wil samen. Je kind voelt zich het fijnst als iedereen het gezellig heeft en niemand buiten de groep valt.",
+  speelt:"Speelt het liefst samen, in een groepje of met een beste vriend. Leert goed in een fijne, veilige sfeer.",
+  nodig:"Rust, vriendjes, tijd samen en een thuis waar ruzies weer goedgemaakt worden.",
+  door:"Kan ruzie uit de weg gaan en de eigen wens wegstoppen om het voor anderen leuk te houden.",
+  aan:"Doe iets samen zonder haast, zoals een wandeling of samen koken, en vraag hoe het met vriendjes gaat.",balP:"rust en verbinding"},
+ {kid:"Jij weet hoe het moet en vertelt het graag. Op jou kunnen anderen bouwen.",kidbal:"een plan te maken",
+  drijft:"Blauw wil dat het klopt. Je kind houdt van duidelijkheid, neemt graag de leiding en is trouw aan vriendjes en afspraken.",
+  speelt:"Organiseert spelletjes, legt de regels uit en zorgt dat iedereen meedoet. Leert goed met duidelijke stappen.",
+  nodig:"Duidelijke afspraken, een eigen verantwoordelijkheid en het gevoel serieus genomen te worden.",
+  door:"Kan bazig worden of streng op regels letten, ook bij anderen.",
+  aan:"Maak samen een plan of lijstje, geef je kind een eigen taak en spreek duidelijk af wat er gaat gebeuren.",balP:"structuur en een helder plan"},
+ {kid:"Jij kijkt goed en denkt zelf na. Jij kunt heel goed dingen alleen.",kidbal:"even op jezelf te zijn",
+  drijft:"Zwart-Wit wil het zelf doen. Je kind is zelfstandig, eerlijk en kijkt goed voordat het iets vindt.",
+  speelt:"Speelt graag alleen of met een vriend, met lego, puzzels, verzamelingen of dingen uitzoeken. Leert door te begrijpen hoe iets werkt.",
+  nodig:"Rust, een eigen plekje, eerlijke antwoorden en tijd om zelf iets uit te zoeken.",
+  door:"Kan zich terugtrekken en laat niet altijd zien wat het voelt.",
+  aan:"Geef je kind een eigen plekje en een moment voor zichzelf, en laat het zelf iets uitzoeken.",balP:"rust en eigen ruimte"},
+ {kid:"Jij bent sterk en handig. Jij maakt af waar je aan begint.",kidbal:"met beide voeten op de grond te blijven",
+  drijft:"Bruin wil maken. Je kind is praktisch, betrouwbaar en voelt zich fijn als het iets met de handen kan doen.",
+  speelt:"Bouwt hutten, helpt met klussen, speelt met blokken of in de tuin. Leert het best door te doen.",
+  nodig:"Vaste ritmes, echte klusjes, tijd om iets af te maken en waardering voor wat het gemaakt heeft.",
+  door:"Kan moeite hebben met veranderingen en vasthouden aan hoe het altijd gaat.",
+  aan:"Geef je kind een echt klusje, bouw samen iets of maak een vast moment in de week.",balP:"houvast en vaste grond"},
+ {kid:"Jij hebt een groot hart. Jij ziet meteen als iemand verdrietig is.",kidbal:"lief te zijn voor jezelf en anderen",
+  drijft:"Roze wil zorgen. Je kind is lief, gevoelig en wil dat iedereen zich fijn voelt.",
+  speelt:"Speelt graag vadertje en moedertje, dokter of met dieren en knuffels. Leert goed als het zich veilig en gezien voelt.",
+  nodig:"Warmte, knuffels, complimenten en ruimte voor gevoelens.",
+  door:"Trekt zich veel aan van anderen en vergeet zichzelf soms.",
+  aan:"Knuffel, zeg wat je lief vindt aan je kind en laat zien hoe het ook voor zichzelf kan zorgen.",balP:"warmte en zachtheid"},
+ {kid:"Jij zit vol fantasie en verzint de mooiste verhalen.",kidbal:"naar je gevoel te luisteren en te dromen",
+  drijft:"Paars wil dromen. Je kind heeft veel fantasie, voelt haarfijn aan wat er speelt en heeft een eigen kijk op de wereld.",
+  speelt:"Verzint verhalen, verkleedt zich, tekent of zit heerlijk te dagdromen. Leert goed via verhalen en beelden.",
+  nodig:"Ruimte om te dromen, rustige momenten en iemand die serieus luistert naar zijn ideeën.",
+  door:"Kan wegdromen, snel overprikkeld raken of praktische dingen lastig vinden.",
+  aan:"Lees samen voor, verzin een verhaal of vraag: wat voel jij hierbij?",balP:"gevoel en verbeelding"}
+];
+const KE=[
+ {kid:"Jij bent snel en vol energie. Je begint graag meteen!",how:"Vuur brengt energie. Je kind is snel, doet graag voor en begint meteen.",
+  leert:"Leert door het meteen te doen. Lange uitleg vooraf werkt minder goed.",nodig:"Beweging, korte opdrachten en ruimte om zelf te beginnen.",
+  door:"Kan ongeduldig zijn of te snel gaan.",tip:"Help je kind om even te wachten en te luisteren, bijvoorbeeld met een rustig moment voor het slapengaan.",
+  veel:"Er zit veel vaart in jullie gezin. Er gebeurt van alles en er wordt snel besloten. Plan ook rustmomenten.",weinig:"Er is weinig Vuur. Plannen blijven soms liggen. Wie hakt bij jullie de knoop door?"},
+ {kid:"Jij merkt snel als iemand blij of verdrietig is. Je doet het liefst samen.",how:"Water brengt gevoel. Je kind voelt aan hoe anderen zich voelen en doet het liefst samen.",
+  leert:"Leert het best samen en in een fijne sfeer, met iemand erbij.",nodig:"Aandacht, samen dingen doen en het gevoel erbij te horen.",
+  door:"Kan zich aanpassen aan anderen en moeilijk zelf kiezen.",tip:"Laat je kind af en toe zelf kiezen en vertel dat zijn mening ertoe doet.",
+  veel:"Er is veel warmte en aandacht voor elkaar. Let erop dat ieder ook zijn eigen keuzes mag maken.",weinig:"Er is weinig Water. Vraag elkaar vaker hoe het echt gaat."},
+ {kid:"Jij bent rustig en precies. Jij maakt af waar je aan begint.",how:"Aarde brengt rust. Je kind is precies, betrouwbaar en maakt af waar het aan begint.",
+  leert:"Leert stap voor stap, met duidelijke uitleg en tijd om het goed te doen.",nodig:"Vaste ritmes, duidelijkheid en tijd om iets af te maken.",
+  door:"Kan moeite hebben met plotselinge veranderingen.",tip:"Vertel van tevoren wat er gaat gebeuren en oefen samen met kleine verrassingen.",
+  veel:"Jullie gezin heeft een stevige basis met vaste ritmes. Laat ook ruimte voor spontane plannen.",weinig:"Er is weinig Aarde. Vaste ritmes en afspraken helpen jullie om rust te vinden."},
+ {kid:"Jij zit vol ideeën en fantasie. Je ziet overal iets leuks in.",how:"Lucht brengt ideeën. Je kind zit vol fantasie, kletst graag en ziet overal mogelijkheden.",
+  leert:"Leert door te ontdekken, te praten en verbanden te leggen. Afwisseling houdt het leuk.",nodig:"Ruimte voor ideeën, afwisseling en iemand die enthousiast meedenkt.",
+  door:"Is snel afgeleid en maakt veel half af.",tip:"Help je kind om een ding tegelijk af te maken, met een klein feestje als het af is.",
+  veel:"Jullie gezin zit vol ideeën, verhalen en plannen. Kies samen wat jullie echt gaan doen.",weinig:"Er is weinig Lucht. Maak ruimte om samen te dromen en iets nieuws te proberen."}
+];
+/* zinnen uit het boek, in eigen woorden: wat de balanskleur brengt per hoofdkleur [familie][element] */
+const BAL=[
+ ["Olijfgroen helpt om rustig te luisteren naar wat anderen nodig hebben.","Groen helpt om met aandacht voor iedereen samen iets moois te bereiken.","Limegroen helpt om problemen samen en met plezier op te lossen.","Smaragd helpt om de tijd te nemen en ook eens nee te zeggen."],
+ ["Blauw helpt om eerst even na te denken en dan met vertrouwen door te gaan.","Kobalt helpt om verantwoordelijkheid te nemen.","Lichtblauw helpt om eerst goed te kijken en dan te kiezen.","Indigo helpt om een plan te maken en jezelf serieus te nemen."],
+ ["Lavendel helpt om rustig te worden en op je gevoel te vertrouwen.","Purper helpt om je fantasie de ruimte te geven.","Lila helpt om met je hart te vertellen wat je weet.","Paars helpt om te vertrouwen op je gevoel en op jezelf."],
+ ["Taupe helpt om alle ideeën ook echt af te maken.","Kastanjebruin helpt om originele ideeën echt te laten gebeuren.","Camel helpt om creatieve ideeën praktisch te maken.","Chocoladebruin helpt om ideeën stap voor stap uit te voeren."],
+ ["Bordeaux helpt om te volgen wat je zelf graag wilt.","Rood helpt om naar voren te stappen en ja te zeggen tegen wat je zelf wilt.","Koraal helpt om eens nee te zeggen en tijd te maken voor je eigen plannen.","Aubergine helpt om met een doel voor ogen te groeien."],
+ ["Oranje helpt om samen meer plezier te maken en buiten de lijntjes te kleuren.","Mandarijn helpt om het avontuur op te zoeken en plezier te maken.","Zalm helpt om met humor in het moment te leven.","Siena helpt om los te laten en een nieuwe weg in te slaan."],
+ ["Roze helpt om je hart open te zetten en warmte toe te laten.","Magenta helpt om te laten zien hoe betrokken je bent.","Lichtroze helpt om je gevoel te laten zien.","Cerise helpt om met aandacht voor een ander te zorgen."],
+ ["Turkoois helpt om een klus op een nieuwe, creatieve manier aan te pakken.","Cyaan helpt om contact te maken en nieuwe vriendjes te vinden.","Mint helpt om met frisse ideeën dingen anders aan te pakken.","Petrol helpt om rustig na te denken en creatief te werk te gaan."],
+ ["Grijs helpt om alles even op een rijtje te zetten.","Zwart helpt om op eigen benen te staan en op jezelf te vertrouwen.","Wit helpt om stilte en ruimte op te zoeken en goed voor jezelf te zorgen.","Antraciet helpt om stevig te staan en goed voor jezelf te zorgen."],
+ ["Vanillegeel helpt om rustig en precies een richting te kiezen.","Geel helpt om te kiezen wat echt bij je past.","Crème helpt om vrolijk en zonnig een richting te kiezen.","Okergeel helpt om dromen een duidelijke richting te geven."]
+];
+
+/* ============ ICONEN ============ */
+const IC={
+ crown:'<path d="M8 36h32M10 36L8 16l10 8 6-12 6 12 10-8-2 20"/>',
+ people:'<circle cx="17" cy="16" r="6"/><circle cx="33" cy="16" r="6"/><path d="M5 40c0-7 5-12 12-12s12 5 12 12M27 31c2-2 4-3 6-3 7 0 11 5 11 12"/>',
+ blocks:'<rect x="7" y="26" width="15" height="15" rx="2"/><rect x="26" y="26" width="15" height="15" rx="2"/><rect x="16.5" y="9" width="15" height="15" rx="2"/>',
+ bulb:'<path d="M24 6a12 12 0 0 0-7 22v5h14v-5a12 12 0 0 0-7-22zM19 39h10M21 43h6"/>',
+ rocket:'<path d="M24 4c8 6 10 16 6 28H18C14 20 16 10 24 4z"/><circle cx="24" cy="18" r="3.5"/><path d="M18 30l-6 9M30 30l6 9M21 36h6"/>',
+ heart:'<path d="M24 40S7 30 7 18a8.5 8.5 0 0 1 17-2 8.5 8.5 0 0 1 17 2c0 12-17 22-17 22z"/>',
+ book:'<path d="M24 14c-4-4-10-4-16-4v28c6 0 12 0 16 4 4-4 10-4 16-4V10c-6 0-12 0-16 4zM24 14v28"/>',
+ star:'<path d="M24 6l5.5 11 12 1.5-9 8.5 2.5 12L24 33l-11 6 2.5-12-9-8.5 12-1.5z"/>',
+ tree:'<path d="M24 43V27M24 6c-9 0-14 7-14 13s5 9 14 9 14-3 14-9-5-13-14-13zM24 34l-6-5M24 31l6-5"/>',
+ smile:'<circle cx="24" cy="24" r="17"/><path d="M17 28c4 5 10 5 14 0M18 19v1M30 19v1"/>',
+ sparkle:'<path d="M24 5v11M24 32v11M5 24h11M32 24h11M12 12l5 5M31 31l5 5M36 12l-5 5M17 31l-5 5"/>',
+ trophy:'<path d="M16 7h16v11a8 8 0 0 1-16 0zM16 11H9a6 6 0 0 0 7 9M32 11h7a6 6 0 0 1-7 9M24 26v8M16 41h16M18 34h12v7H18z"/>',
+ palette:'<path d="M24 6C13 6 6 14 6 23c0 9 7 15 14 15 3 0 3-3 2-5s0-5 4-5h6c6 0 10-4 10-9C42 12 34 6 24 6z"/><circle cx="15" cy="20" r="2.5"/><circle cx="22" cy="13" r="2.5"/><circle cx="31" cy="14" r="2.5"/>',
+ hammer:'<path d="M9 39l17-17M20 11l7-5 15 14-6 7z"/>',
+ map:'<path d="M5 12l12-4 14 4 12-4v28l-12 4-14-4-12 4zM17 8v28M31 12v28"/>',
+ moon:'<path d="M31 7a17 17 0 1 0 10 27A14 14 0 0 1 31 7z"/><path d="M38 10v4M36 12h4"/>',
+ shield:'<path d="M24 5l15 5v12c0 10-6 17-15 21-9-4-15-11-15-21V10z"/><path d="M17 24l5 5 9-10"/>',
+ music:'<path d="M18 35V10l20-4v25"/><circle cx="13" cy="35" r="5"/><circle cx="33" cy="31" r="5"/>',
+ gift:'<path d="M7 19h34v8H7zM10 27h28v15H10zM24 19v23M24 19c-4-8-13-8-11-2 1 2 6 2 11 2zM24 19c4-8 13-8 11-2-1 2-6 2-11 2z"/>',
+ eye:'<path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24z"/><circle cx="24" cy="24" r="5"/>',
+ bolt:'<path d="M27 4L10 27h12l-3 17 18-24H25z"/>',
+ sun:'<circle cx="24" cy="24" r="8"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.5 10.5l4 4M33.5 33.5l4 4M37.5 10.5l-4 4M14.5 33.5l-4 4"/>',
+ house:'<path d="M6 22L24 7l18 15M11 18v23h26V18M20 41V29h8v12"/>',
+ cake:'<path d="M8 26h32v15H8zM8 32c4 3 8 3 12 0s8-3 12 0 8 3 8 0M16 26v-6M24 26v-6M32 26v-6M16 16v-2M24 16v-2M32 16v-2"/>',
+ tent:'<path d="M4 41L24 8l20 33zM18 41l6-11 6 11"/>',
+ lock:'<rect x="10" y="21" width="28" height="20" rx="3"/><path d="M16 21v-6a8 8 0 0 1 16 0v6M24 29v5"/>',
+ flower:'<circle cx="24" cy="18" r="4"/><circle cx="24" cy="9" r="5"/><circle cx="33" cy="18" r="5"/><circle cx="24" cy="27" r="5"/><circle cx="15" cy="18" r="5"/><path d="M24 32v11M24 38c-4-1-7-4-8-7M24 38c4-1 7-4 8-7"/>',
+ run:'<circle cx="28" cy="8" r="4"/><path d="M18 20l8-6 6 8 6 2M26 14l-4 12 8 6v10M22 26l-6 4-6-2"/>',
+ search:'<circle cx="20" cy="20" r="12"/><path d="M29 29l12 12"/>',
+ megaphone:'<path d="M6 20v8h7l18 10V10L13 20zM13 28l3 12h5l-2-12M36 18c2 2 2 10 0 12"/>',
+ cat:'<path d="M12 40V18l-3-11 9 6h12l9-6-3 11v22zM19 24v1M29 24v1M21 31c2 2 4 2 6 0"/>',
+ bird:'<circle cx="24" cy="22" r="14"/><circle cx="19" cy="19" r="4"/><circle cx="29" cy="19" r="4"/><path d="M22 27l2 3 2-3M14 10l4 4M34 10l-4 4"/>',
+ beaver:'<path d="M10 30c0-11 6-18 14-18s14 7 14 18c0 6-6 10-14 10s-14-4-14-10zM18 23v1M30 23v1M21 30h6v4h-6z"/>',
+ panda:'<circle cx="24" cy="27" r="15"/><circle cx="12" cy="13" r="5"/><circle cx="36" cy="13" r="5"/><ellipse cx="18" cy="25" rx="3.5" ry="4.5"/><ellipse cx="30" cy="25" rx="3.5" ry="4.5"/><path d="M21 34c2 2 4 2 6 0"/>',
+ elephant:'<circle cx="24" cy="20" r="10"/><path d="M14 16c-8-2-11 8-6 14 3 3 6 1 8-2M34 16c8-2 11 8 6 14-3 3-6 1-8-2M24 30v8c0 3 3 4 5 3M20 19v1M28 19v1"/>',
+ dolphin:'<path d="M5 30c6-12 20-18 32-12l5-6 1 9c2 3 0 7-4 7-6 0-10-2-16 2l-3 6-2-6c-4 0-9 1-13 0z"/><path d="M33 22v1"/>',
+ wave:'<path d="M4 18c5-5 10-5 15 0s10 5 15 0 10-5 10-5M4 28c5-5 10-5 15 0s10 5 15 0 10-5 10-5M4 38c5-5 10-5 15 0s10 5 15 0 10-5 10-5"/>'
+};
+const icon=k=>`<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${IC[k]||IC.star}</svg>`;
+
+/* ============ VRAGEN ============ */
+/* Deel 1, element: antwoorden in volgorde Vuur, Water, Aarde, Lucht. [tekst, icoon] */
+const QE=[
+ {q:"Op het schoolplein ben jij meestal...",a:[["Degene die het spel bedenkt en zegt wie wat doet","crown"],["Samen met mijn vriendjes","people"],["Aan het bouwen of bezig met een spel met regels","blocks"],["Overal tegelijk, ik bedenk steeds iets nieuws","sparkle"]]},
+ {q:"Er is een nieuw spel. Wat doe jij?",a:[["Ik begin meteen!","rocket"],["Ik kijk eerst of mijn vriendje meedoet","heart"],["Ik wil eerst weten hoe het moet","book"],["Ik verzin er mijn eigen regels bij","bulb"]]},
+ {q:"Jij mag kiezen wat jullie zaterdag gaan doen. Je kiest...",a:[["Rennen en klimmen in de speeltuin","bolt"],["Spelen bij een vriendje of vriendinnetje","people"],["Lekker thuis met lego of een spelletje","blocks"],["Een uitje naar een plek waar ik nog nooit was","map"]]},
+ {q:"Iets lukt niet. Wat doe jij?",a:[["Ik probeer het meteen nog een keer, harder!","run"],["Ik vraag iemand om te helpen","people"],["Ik probeer het rustig opnieuw, stap voor stap","blocks"],["Ik doe even iets anders en kom er later op terug","cloud"]]},
+ {q:"Hoe ziet jouw kamer eruit?",a:[["Er is ruimte om te rennen en te springen","run"],["Gezellig rommelig, met knuffels en speelgoed","heart"],["Netjes, alles heeft een eigen plekje","lock"],["Vol tekeningen en knutselwerkjes","palette"]]},
+ {q:"In de klas ben jij vaak degene die...",a:[["Als eerste de vinger opsteekt","bolt"],["Zorgt dat niemand alleen zit","smile"],["Goed oplet en alles afmaakt","book"],["Veel vragen stelt en wegdroomt","moon"]]},
+ {q:"Wat vind jij het leukst aan een verjaardag?",a:[["De spelletjes en het rennen","trophy"],["Dat iedereen er is","people"],["De taart en dat alles klaarstaat","cake"],["De verrassing: wat zit er in het cadeau?","gift"]]},
+ {q:"Wat zegt de juf of meester vaak over jou?",a:[["Jij zit vol energie!","bolt"],["Jij let altijd op de anderen","people"],["Jij maakt alles netjes af","book"],["Jij zit vol ideeën!","bulb"]]}
+];
+QE[3].a[3][1]="sparkle";
+/* Deel 2, kleurfamilie: [familie, tekst, icoon] */
+const QF=[
+ {q:"Waar word jij het blijst van?",a:[[0,"Winnen!","trophy"],[3,"Iets verzinnen wat nog niemand heeft bedacht","bulb"],[8,"Iemand helpen die verdrietig is","heart"],[7,"Iets bouwen dat echt werkt, zoals een knikkerbaan","blocks"]]},
+ {q:"Welk feestje zou jij geven?",a:[[1,"Een avonturenfeest met een speurtocht in het bos","tent"],[2,"Een talentenshow waarin iedereen laat zien wat hij kan","star"],[4,"Een slaapfeestje in pyjama","moon"],[9,"Een sprookjesfeest met verkleden","crown"]]},
+ {q:"Welke superheld ben jij?",a:[[5,"De baas van de helden, die het plan maakt","megaphone"],[6,"De slimme held die alles alleen kan","lock"],[0,"De snelste held die altijd wint","bolt"],[4,"De held die iedereen bij elkaar houdt","shield"]]},
+ {q:"Wat doe je het liefst op een vrije middag?",a:[[3,"Knutselen of iets uitvinden","bulb"],[1,"Buiten spelen in de speeltuin of het bos","tree"],[7,"Bouwen met lego of blokken","blocks"],[9,"Tekenen of een rollenspel spelen","moon"]]},
+ {q:"Als je later groot bent, word je...",a:[[8,"Dokter of dierenverzorger","heart"],[5,"Juf, meester of de baas","crown"],[2,"Iemand die alles weet, zoals een professor","book"],[6,"Een detective die alles uitzoekt","search"]]},
+ {q:"Wat zit er in jouw schatkist?",a:[[0,"Medailles en bekers","trophy"],[3,"Squishies, glitters en knutselspul","palette"],[4,"Vriendschapsbandjes, foto's en een half hartje van je beste vriend","heart"],[6,"Mijn eigen geheime spulletjes","lock"]]},
+ {q:"Wat vind jij het fijnst om te horen?",a:[[2,"Wat weet jij veel!","sun"],[8,"Wat help jij anderen goed!","heart"],[1,"Wat ben jij dapper!","bolt"],[5,"Wat leg jij dat goed uit!","megaphone"]]},
+ {q:"Je mag een dag een dierentuindier zijn. Welk dier kies je?",a:[[7,"Een olifant, sterk en betrouwbaar","elephant"],[9,"Een dolfijn, die geheime liedjes zingt in de zee","dolphin"],[0,"Een cheetah, de snelste van allemaal","run"],[6,"Een panda, die rustig zijn eigen gang gaat","panda"]]},
+ {q:"Waar ga jij het liefst op vakantie?",a:[[1,"Een avonturenvakantie met raften en klimmen","tent"],[4,"Een boerderij met dieren en veel natuur","tree"],[2,"Een zonnig strand","sun"],[3,"Een stad vol kunst en gekke gebouwen","sparkle"]]},
+ {q:"Er komt een nieuw kindje in de klas. Wat doe jij?",a:[[8,"Ik zorg dat het zich welkom voelt","smile"],[5,"Ik vertel hoe alles werkt in de klas","megaphone"],[7,"Ik laat zien waar alles staat","hammer"],[9,"Ik zie meteen of het een beetje verlegen is","eye"]]},
+ {q:"Laatste vraag! Welke superkracht wil jij hebben?",w:[3],final:true,a:[[0,"Supersnel zijn en altijd winnen","bolt"],[1,"Alles durven en alles beleven","rocket"],[2,"Alles weten en stralen als de zon","sun"],[3,"Alles kunnen maken wat je bedenkt","bulb"],[4,"Iedereen vrienden laten zijn","people"],[5,"Iedereen de goede kant op leiden","map"],[6,"Alles zien en uitzoeken","eye"],[7,"Supersterk zijn en alles bouwen","hammer"],[8,"Iedereen kunnen troosten","heart"],[9,"In je eigen fantasiewereld kunnen stappen","moon"]]}
+];
+IC.cloud='<path d="M14 36h22a8 8 0 0 0 0-16 11 11 0 0 0-21-2A9 9 0 0 0 14 36z"/>';
+
+/* ============ HELPERS ============ */
+const $app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function lum(hex){const h=hex.replace('#','');const v=[0,2,4].map(i=>{let c=parseInt(h.substr(i,2),16)/255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]}
+const ink=hex=>lum(hex)>.45?'#27449C':'#FFFFFF';
+function order(n,seed){const a=[...Array(n).keys()];let s=seed*9301+49297;for(let i=n-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const pct=v=>Math.round(v*100)+'%';
+const num=v=>(Math.round(v*10)/10).toString().replace('.',',');
+function go(fn){fn();window.scrollTo({top:0,behavior:'instant' in window?'instant':'auto'})}
+function copyText(txt,toastEl,selEl){
+  const sel=()=>{if(!selEl)return;const rg=document.createRange();rg.selectNodeContents(selEl);const s=getSelection();s.removeAllRanges();s.addRange(rg)};
+  const fail=()=>{sel();toastEl.textContent='Geselecteerd, kopieer het met je toetsenbord.'};
+  try{navigator.clipboard.writeText(txt).then(()=>{toastEl.textContent='Gekopieerd.'},fail)}catch(e){fail()}
+}
+const store={get(){try{return JSON.parse(localStorage.getItem('bloeikleur-kids-gezin')||'[]')}catch(e){return []}},set(v){try{localStorage.setItem('bloeikleur-kids-gezin',JSON.stringify(v))}catch(e){}}};
+let gezin=store.get();
+
+/* ============ REKENEN (zelfde als Bloeikleur) ============ */
+function points(ansE,ansF,ansC){
+  const e=[0,0,0,0],f=Array(10).fill(0);
+  const P={eC:[0,0,0,0],eQ:[0,0,0,0],fC:Array(10).fill(0),fQ:Array(10).fill(0),fS:Array(10).fill(0)};
+  ansC.forEach((c,k)=>{const v=[3,2,1][k];f[c.f]+=v;P.fC[c.f]+=v;e[c.e]+=1;P.eC[c.e]+=1});
+  ansE.forEach(a=>{if(a>-1){e[a]+=2;P.eQ[a]+=2}});
+  ansF.forEach((a,qi)=>{if(a<0)return;const q=QF[qi],fi=q.a[a][0],v=q.w?q.w[0]:2;f[fi]+=v;(q.final?P.fS:P.fQ)[fi]+=v});
+  const last=ansF[QF.length-1];const tb=[last>-1?QF[QF.length-1].a[last][0]:-1,-1];
+  return {e,f,P,tb};
+}
+function compute(e,f,tb){
+  const eb=e.map(x=>x+6),es=eb.reduce((a,b)=>a+b,0),ep=eb.map(x=>x/es);
+  const fs=f.map(x=>x+1);
+  if(tb){if(tb[0]>-1)fs[tb[0]]+=0.3;if(tb[1]>-1)fs[tb[1]]+=0.15}
+  const types=[];fs.forEach((sc,fi)=>ep.forEach((p,ei)=>types.push({f:fi,e:ei,s:sc*p})));
+  types.sort((a,b)=>b.s-a.s||a.f-b.f);
+  const top=types.slice(0,4),main=top[0];
+  return {ep,fs,top,main,bal:{f:OPP_F[main.f],e:OPP_E[main.e]},types};
+}
+/* T geeft kleurinfo; kid=true voor kindernamen */
+const T=(x,kid)=>{const t=FAM[x.f].t[x.e];return {kleur:t[0],naam:kid?t[2]:t[1],line:kid?t[3]:'',hex:t[4],f:x.f,e:x.e}};
+const b36=a=>a.map(x=>Math.min(35,x).toString(36)).join('');
+function makeCode(mode,e,f,name,tb,P){return mode+b36(e)+b36(f)+(tb||[-1,-1]).map(x=>x<0?'x':x).join('')+(P?'~'+b36(P.fC)+b36(P.fS)+b36(P.eC):'')+'.'+name.trim()}
+function parseCode(str){
+  const m=str.trim().match(/^([OIK])([0-9a-z]{4})([0-9a-z]{10})([0-9x]{2})?(?:~([0-9a-z]{24}))?\.(.*)$/i);if(!m)return null;
+  const e=[...m[2]].map(c=>parseInt(c,36)),f=[...m[3]].map(c=>parseInt(c,36));
+  const tb=m[4]?[...m[4]].map(c=>c.toLowerCase()==='x'?-1:+c):[-1,-1];
+  let P=null;if(m[5]){const d=[...m[5]].map(c=>parseInt(c,36));const fC=d.slice(0,10),fS=d.slice(10,20),eC=d.slice(20,24);P={fC,fS,eC,fQ:f.map((x,i)=>Math.max(0,x-fC[i]-fS[i])),eQ:e.map((x,i)=>Math.max(0,x-eC[i]))}}
+  return {mode:m[1].toUpperCase(),e,f,tb,P,name:m[6]||'Zonder naam'};
+}
+const ARTIFACT_URL=location.origin+location.pathname;
+const toHex=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
+function fromHex(h){try{return new TextDecoder().decode(new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))))}catch(e){return null}}
+const kidLink=code=>ARTIFACT_URL+'#kind-'+toHex(code);
+const gezinLink=codes=>ARTIFACT_URL+'#gezin-'+toHex(codes.join('\n'));
+
+/* ============ STAAT ============ */
+const S={name:'',ansC:[],ansE:QE.map(()=>-1),ansF:QF.map(()=>-1),step:0};
+const STEPS=1+QE.length+1+QF.length; /* kleurkeuze, deel 1, tussenstop, deel 2 */
+const tiles=['var(--mint-l)','var(--rose)','#FFF1C2','var(--royal-10)'];
+
+/* ============ SCHERMEN ============ */
+function viewIntro(){
+  $app.innerHTML=`
+  <div class="stack" style="gap:26px">
+    <div>
+      <div class="eyebrow">Bloeikleur · voor kinderen van 5 tot 12</div>
+      <h1 style="margin-top:12px">Bloeikleur Kids</h1>
+      <p class="tagline">Welke kleur past bij jouw kind?</p>
+    </div>
+    <p>Ieder kind bloeit op zijn eigen manier. De een rent als eerste het schoolplein op, de ander zorgt dat niemand alleen staat. In tien minuten ontdekken jullie samen welke kleur bij je kind past, en wat dat zegt over wat het drijft en wat het nodig heeft.</p>
+    <div class="method">
+      <div><span>Opwarmer</span><strong>Kleuren kiezen</strong><div class="small muted">drie lievelingskleuren</div></div>
+      <div><span>Deel 1</span><strong>Hoe ben jij?</strong><div class="small muted">${QE.length} vragen</div></div>
+      <div><span>Deel 2</span><strong>Waar word je blij van?</strong><div class="small muted">${QF.length} vragen</div></div>
+      <div><span>Uitslag</span><strong>Voor kind en ouder</strong><div class="small muted">kleur en rapport</div></div>
+    </div>
+    <div class="box mint stack" style="gap:6px">
+      <h3>Zo doe je het samen</h3>
+      <p>Lees de vragen voor en laat je kind kiezen. De plaatjes helpen kinderen die nog niet lezen. Er zijn geen goede of foute antwoorden: kies wat het meest klopt, op een gewone dag.</p>
+    </div>
+    <div>
+      <label class="lbl" for="nm">Naam van je kind</label>
+      <input type="text" id="nm" maxlength="30" value="${esc(S.name)}" placeholder="Bijvoorbeeld Noor">
+    </div>
+    <div class="row">
+      <button class="btn accent" id="start">Start</button>
+      <button class="btn ghost" id="tofam">Gezinsbeeld${gezin.length?' ('+gezin.length+')':''}</button>
+    </div>
+  </div>`;
+  document.getElementById('start').onclick=()=>{S.name=document.getElementById('nm').value.trim()||'Mijn kind';S.ansC=[];S.ansE=QE.map(()=>-1);S.ansF=QF.map(()=>-1);S.step=0;go(viewStep)};
+  document.getElementById('tofam').onclick=()=>go(()=>viewFamily());
+}
+
+function progress(){return `<div class="progress" aria-hidden="true"><i style="width:${Math.round(S.step/(STEPS-1)*100)}%"></i></div>`}
+function viewStep(){
+  const st=S.step;
+  if(st===0) return viewColors();
+  if(st<=QE.length) return viewQ(true,st-1);
+  if(st===QE.length+1) return viewHalf();
+  return viewQ(false,st-QE.length-2);
+}
+function viewColors(){
+  const all=[];FAM.forEach((F,fi)=>F.t.forEach((t,ei)=>all.push({f:fi,e:ei,hex:t[4]})));
+  const ord=order(40,11);
+  $app.innerHTML=`
+  <div class="stack" style="gap:22px">
+    ${progress()}
+    <div class="qhead"><span class="eyebrow">Opwarmer</span><span class="small muted">${esc(S.name)}</span></div>
+    <div class="qtext">Welke kleuren vind jij het mooist?</div>
+    <p class="hint">Tik op drie kleuren. Je allermooiste eerst.</p>
+    <div class="swgrid">${ord.map(i=>{const c=all[i];const r=S.ansC.findIndex(x=>x.f===c.f&&x.e===c.e);return `<button class="pick ${r>-1?'on':''}" id="pk-${i}" data-i="${i}" style="background:${c.hex}" aria-label="Kleur ${ord.indexOf(i)+1}" aria-pressed="${r>-1}">${r>-1?`<span class="rk">${r+1}</span>`:''}</button>`}).join('')}</div>
+    <div class="nav"><button class="btn ghost" id="back">Terug</button><button class="btn" id="next" ${S.ansC.length?'':'disabled'}>Verder</button></div>
+  </div>`;
+  $app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{
+    const c=all[+b.dataset.i],r=S.ansC.findIndex(x=>x.f===c.f&&x.e===c.e);
+    if(r>-1)S.ansC.splice(r,1);else if(S.ansC.length<3)S.ansC.push({f:c.f,e:c.e});
+    viewColors();const el=document.getElementById(b.id);if(el)el.focus();
+  });
+  document.getElementById('back').onclick=()=>go(viewIntro);
+  document.getElementById('next').onclick=()=>{if(S.ansC.length){S.step=1;go(viewStep)}};
+}
+function viewQ(isE,qi){
+  const q=isE?QE[qi]:QF[qi], ans=isE?S.ansE:S.ansF;
+  const opts=q.a.map((a,k)=>({k,txt:isE?a[0]:a[1],ic:isE?a[1]:a[2]}));
+  const ord=order(opts.length,S.step+5);
+  $app.innerHTML=`
+  <div class="stack" style="gap:22px">
+    ${progress()}
+    <div class="qhead"><span class="eyebrow">${q.final?'Slotvraag':isE?'Deel 1 · Hoe ben jij?':'Deel 2 · Waar word je blij van?'}</span><span class="small muted">${q.final?'':`Vraag ${qi+1} van ${isE?QE.length:QF.length-1}`}</span></div>
+    <div class="qtext">${esc(q.q)}</div>
+    <div class="kopts ${opts.length>4?'many':''}">
+      ${ord.map((k,i)=>{const o=opts[k];return `<button class="kopt ${ans[qi]===k?'on':''}" data-k="${k}" aria-pressed="${ans[qi]===k}"><span class="ic" style="background:${tiles[i%4]}">${icon(o.ic)}</span><span>${esc(o.txt)}</span></button>`}).join('')}
+    </div>
+    <div class="nav"><button class="btn ghost" id="back">Terug</button><button class="btn" id="next" ${ans[qi]>-1?'':'disabled'}>${q.final?'Naar de uitslag':'Verder'}</button></div>
+  </div>`;
+  $app.querySelectorAll('.kopt').forEach(b=>b.onclick=()=>{ans[qi]=+b.dataset.k;viewQ(isE,qi)});
+  document.getElementById('back').onclick=()=>{S.step--;go(viewStep)};
+  document.getElementById('next').onclick=()=>{if(ans[qi]<0)return;if(q.final)return finish();S.step++;go(viewStep)};
+}
+function viewHalf(){
+  $app.innerHTML=`
+  <div class="stack" style="gap:22px">
+    ${progress()}
+    <div class="interlude">
+      <span class="eyebrow">Halverwege</span>
+      <h2>Goed bezig, ${esc(S.name)}!</h2>
+      <p>Nu weten we al een beetje hoe jij bent. In het tweede deel gaat het over waar jij blij van wordt. Daar zit jouw kleur.</p>
+    </div>
+    <div class="nav"><button class="btn ghost" id="back">Terug</button><button class="btn accent" id="next">Door naar deel 2</button></div>
+  </div>`;
+  document.getElementById('back').onclick=()=>{S.step--;go(viewStep)};
+  document.getElementById('next').onclick=()=>{S.step++;go(viewStep)};
+}
+function finish(){
+  const {e,f,P,tb}=points(S.ansE,S.ansF,S.ansC);
+  go(()=>viewResult({mode:'K',name:S.name,e,f,tb,P},'kind'));
+}
+
+/* ============ UITSLAG ============ */
+function kiteSVG(ep,color){
+  const C=130,R=96,max=Math.max(.5,...ep),pos=[[-1,0],[1,0],[0,1],[0,-1]];
+  const pts=ep.map((p,i)=>[C+pos[i][0]*R*(p/max),C+pos[i][1]*R*(p/max)]);
+  const poly=[pts[3],pts[1],pts[2],pts[0]].map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+  const lab=(i,x,y,a)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-family="Oswald, Arial Narrow, sans-serif" font-size="13" letter-spacing="1.5" fill="#27449C">${EL[i].n.toUpperCase()}</text><text x="${x}" y="${y+17}" text-anchor="${a}" font-family="Roboto, Arial, sans-serif" font-size="13" fill="#F15F3E">${pct(ep[i])}</text>`;
+  return `<svg viewBox="-50 -10 360 290" role="img" aria-label="Verdeling over de vier elementen">
+    <polygon points="${C},${C-R} ${C+R},${C} ${C},${C+R} ${C-R},${C}" fill="#FFFFFF" stroke="#E6EAF5" stroke-width="2"/>
+    <line x1="${C}" y1="${C-R}" x2="${C}" y2="${C+R}" stroke="#E6EAF5" stroke-width="1.5"/><line x1="${C-R}" y1="${C}" x2="${C+R}" y2="${C}" stroke="#E6EAF5" stroke-width="1.5"/>
+    <polygon points="${poly}" fill="${color}" fill-opacity=".55" stroke="#27449C" stroke-width="2" stroke-linejoin="round"/>
+    ${lab(3,C,C-R-22,'middle')}${lab(2,C,C+R+20,'middle')}${lab(0,C-R-8,C-4,'end')}${lab(1,C+R+8,C-4,'start')}
+  </svg>`;
+}
+function kidHero(t,label){
+  return `<div class="hero kidhero" style="background:${t.hex};color:${ink(t.hex)}">
+    <span class="eyebrow">${label}</span><h1>${esc(t.kleur)}</h1><div class="role">${esc(t.naam)}</div><p>${esc(t.line)}</p></div>`;
+}
+
+function viewResult(res,tab,shared){
+  const r=compute(res.e,res.f,res.tb), nm=esc(res.name);
+  const main=r.main, second=r.top[1], duo=second.s>=main.s*0.95;
+  const m=T(main,true), m2=T(second,true), b=T(r.bal,true);
+  const bal2={f:OPP_F[second.f],e:OPP_E[second.e]}, b2=T(bal2,true);
+  const code=makeCode('K',res.e,res.f,res.name,res.tb,res.P);
+  const inFam=gezin.some(c=>c===code);
+  const fk=KF[main.f], ek=KE[main.e], fb=KF[r.bal.f];
+  const eOrder=[0,1,2,3].sort((a,c)=>r.ep[c]-r.ep[a]), e2=eOrder[1];
+  const famOrder=[...FAM.keys()].sort((a,c)=>r.fs[c]-r.fs[a]);
+  const f2=famOrder[0]===main.f?famOrder[1]:famOrder[0], fClose=r.fs[f2]>=r.fs[main.f]*0.9;
+  const fsMax=Math.max(...r.fs);
+
+  const kidTab=`
+    <div class="stack" style="gap:20px">
+      <h2 style="text-align:left">${duo?`${nm}, jij hebt twee kleuren!`:`${nm}, dit is jouw kleur!`}</h2>
+      ${duo?`<div class="duo">${kidHero(m,'Jouw kleur')}${kidHero(m2,'Jouw kleur')}</div><p style="font-size:19px">Jij bent allebei! Soms ben je meer ${esc(m.naam)}, soms meer ${esc(m2.naam)}.</p>`:kidHero(m,'Jouw kleur')}
+      <div class="box mint stack" style="gap:8px">
+        <h3>Jouw superkracht</h3>
+        <p style="font-size:19px">${esc(fk.kid)} ${esc(ek.kid)}</p>
+      </div>
+      <div>
+        <h3>Jouw vier kleuren</h3>
+        <p style="margin-top:6px">In jou zitten nog meer kleuren. Deze vier zijn het sterkst.</p>
+      </div>
+      <div class="kidprint">${r.top.map(x=>{const t=T(x,true);return `<div class="kp"><span class="kdot" style="background:${t.hex}"></span><div><b>${esc(t.kleur)}</b> · ${esc(t.naam)}<div class="small">${esc(t.line)}</div></div></div>`}).join('')}</div>
+      <div class="box rose stack" style="gap:8px">
+        <div class="row" style="gap:12px;flex-wrap:nowrap"><span class="kdot big" style="background:${b.hex}"></span><h3>Jouw helpkleur: ${esc(b.kleur)}</h3></div>
+        <p style="font-size:18px">Als het even te veel wordt, helpt ${esc(b.kleur.toLowerCase())} jou om ${esc(fb.kidbal)}.</p>
+      </div>
+      ${shared?'':`<button class="btn accent" id="toParent">Voor papa of mama: lees het rapport</button>`}
+    </div>`;
+
+  const parentTab=`
+    <div class="stack" style="gap:0">
+      <div class="box rose stack" style="gap:10px">
+        <h3>Zo lees je dit rapport</h3>
+        <dl class="facts">
+          <dt>Kleurfamilie</dt><dd>Wat je kind drijft: waar het blij van wordt en waarvoor het zich inzet. Er zijn tien families.</dd>
+          <dt>Element</dt><dd>Hoe je kind dingen aanpakt: Vuur, Water, Aarde of Lucht.</dd>
+          <dt>Kleur</dt><dd>Familie en element samen geven een van de veertig kleuren, elk met een eigen kracht.</dd>
+          <dt>Balanskleur</dt><dd>Het spiegelbeeld van de hoofdkleur. Die geeft je kind wat het nodig heeft als het even doorschiet.</dd>
+        </dl>
+        <p class="small">Een kleur is geen hokje. Kinderen groeien en veranderen, en hun kleur kan meebewegen. Zie dit rapport als een momentopname en een mooie aanleiding voor een gesprek.</p>
+      </div>
+
+      <section class="res">
+        <div><div class="eyebrow">Hoofdkleur${duo?'en':''}</div><h2 style="margin-top:6px">${duo?`${nm} heeft twee hoofdkleuren`:`${nm} is ${esc(m.kleur)}`}</h2></div>
+        ${duo?`<p>${esc(m.kleur)} en ${esc(m2.kleur)} scoren bijna even hoog (${num(main.s)} en ${num(second.s)}). Je kind heeft dus twee kanten die allebei sterk zijn. Je ziet de een of de ander, afhankelijk van de situatie.</p>
+        <p>${esc(m.kleur)} hoort bij de kleurfamilie ${esc(FAM[main.f].n)} en het element ${EL[main.e].n}. ${esc(m2.kleur)} hoort bij ${esc(FAM[second.f].n)} en ${EL[second.e].n}.</p>`
+        :`<p>${esc(m.kleur)} hoort bij de kleurfamilie ${esc(FAM[main.f].n)} en het element ${EL[main.e].n}. Voor kinderen heet deze kleur <b style="font-weight:500">${esc(m.naam)}</b>. Bij volwassenen heet hij ${esc(FAM[main.f].t[main.e][1])}.</p>`}
+      </section>
+
+      <section class="res">
+        <div><div class="eyebrow">Kleurfamilie · ${esc(FAM[main.f].n)}</div><h2 style="margin-top:6px">Wat ${nm} drijft</h2></div>
+        <div class="quote">"${esc(FAM[main.f].motto)}"</div>
+        <p>${esc(fk.drijft)}</p>
+        <dl class="facts">
+          <dt>Spelen en leren</dt><dd>${esc(fk.speelt)}</dd>
+          <dt>Om te bloeien</dt><dd>${esc(fk.nodig)}</dd>
+          <dt>Als het doorschiet</dt><dd>${esc(fk.door)}</dd>
+        </dl>
+        ${fClose?`<div class="box mint"><p><b style="font-weight:500">Ook ${esc(FAM[f2].n)} scoort bijna even hoog.</b> ${esc(KF[f2].drijft)}</p></div>`:''}
+        ${duo&&second.f!==main.f&&!fClose?`<div class="box mint"><p><b style="font-weight:500">Bij ${esc(m2.kleur)} hoort ${esc(FAM[second.f].n)}.</b> ${esc(KF[second.f].drijft)}</p></div>`:''}
+        <div class="bars" aria-label="Score per kleurfamilie">${famOrder.map(i=>`<div class="bar ${i===main.f?'top':''}"><span>${esc(FAM[i].n)}</span><span class="trk"><i style="width:${Math.round(r.fs[i]/fsMax*100)}%;background:${FAM[i].hue}"></i></span><span style="text-align:right">${res.f[i]}</span></div>`).join('')}</div>
+      </section>
+
+      <section class="res">
+        <div><div class="eyebrow">Element · ${EL[main.e].n}</div><h2 style="margin-top:6px">Hoe ${nm} dingen aanpakt</h2></div>
+        <div class="two">
+          <div class="kite">${kiteSVG(r.ep,m.hex)}</div>
+          <div class="stack" style="gap:12px">
+            <p>${esc(ek.how)}</p>
+            <dl class="facts">
+              <dt>Zo leert het</dt><dd>${esc(ek.leert)}</dd>
+              <dt>Heeft nodig</dt><dd>${esc(ek.nodig)}</dd>
+              <dt>Let op</dt><dd>${esc(ek.door)}</dd>
+              <dt>Tip</dt><dd>${esc(ek.tip)}</dd>
+            </dl>
+          </div>
+        </div>
+        <p><b style="font-weight:500">Daarnaast ${EL[e2].n} (${pct(r.ep[e2])}).</b> ${esc(KE[e2].how)}</p>
+      </section>
+
+      <section class="res">
+        <div><div class="eyebrow">Blauwdruk</div><h2 style="margin-top:6px">De vier sterkste kleuren</h2></div>
+        <p>Geen kind is maar een kleur. Dit zijn de vier kleuren waarin de kracht van ${nm} het sterkst zit.</p>
+        <div class="print">
+          ${r.top.map((x,i)=>{const t=T(x,true);return `<div class="sw" style="background:${t.hex};color:${ink(t.hex)}"><span class="n">${i+1}</span><div><div class="c">${esc(t.kleur)}</div><div class="k">${esc(t.naam)}<br>${EL[x.e].n} · ${esc(FAM[x.f].n)}</div></div></div>`}).join('')}
+          <div class="sep" aria-hidden="true"><i></i></div>
+          <div class="sw balans" style="background:${b.hex};color:${ink(b.hex)}"><span class="n">Balans</span><div><div class="c">${esc(b.kleur)}</div><div class="k">${esc(b.naam)}<br>${EL[r.bal.e].n} · ${esc(FAM[r.bal.f].n)}</div></div></div>
+        </div>
+      </section>
+
+      <section class="res">
+        <div><div class="eyebrow">Balanskleur · ${esc(b.kleur)}</div><h2 style="margin-top:6px">Wat ${nm} helpt als het even te veel wordt</h2></div>
+        <p>Elke kracht heeft een keerzijde. De balanskleur is het spiegelbeeld van de hoofdkleur: de tegenovergestelde familie in het tegenovergestelde element. Daar haalt je kind rust en energie uit.</p>
+        <div class="box rose stack" style="gap:12px">
+          <p style="font-family:var(--f-display);font-style:italic;font-weight:500;font-size:21px;line-height:1.35">${esc(BAL[main.f][main.e])}</p>
+          <dl class="facts">
+            <dt>Zo bied je het aan</dt><dd>${esc(fb.aan)}</dd>
+            <dt>Wat het brengt</dt><dd>${esc(fb.balP.charAt(0).toUpperCase()+fb.balP.slice(1))}.</dd>
+          </dl>
+          ${duo?`<p><b style="font-weight:500">Bij ${esc(m2.kleur)} hoort ${esc(b2.kleur)}.</b> ${esc(BAL[second.f][second.e])}</p>`:''}
+        </div>
+      </section>
+
+      <section class="res">
+        <div><div class="eyebrow">Samen praten</div><h2 style="margin-top:6px">Vragen om aan ${nm} te stellen</h2></div>
+        <ol class="qs">
+          <li>Wanneer voel jij je echt ${esc(m.naam.replace(/^De /,'een ').toLowerCase())}?</li>
+          <li>Wat vind jij het allerleukste om te doen, als je alles mag kiezen?</li>
+          <li>Wanneer wordt het jou even te veel? Wat helpt jou dan?</li>
+          <li>Welke kleur zou jij wel een dagje willen lenen van iemand anders?</li>
+        </ol>
+      </section>
+
+      <section class="res">
+        <div><div class="eyebrow">Verklaring</div><h2 style="margin-top:6px">Hoe we tot deze kleuren kwamen</h2></div>
+        <p><b style="font-weight:500">1. Punten per kleurfamilie.</b> De lievelingskleuren aan het begin tellen mee (3, 2 en 1 punt), elk antwoord in deel 2 geeft 2 punten en de superkracht aan het eind telt het zwaarst met 3 punten.</p>
+        <div class="tbl-wrap"><table style="min-width:0">
+          <thead><tr><th>Familie</th>${res.P?'<th>Kleuren</th><th>Vragen</th><th>Superkracht</th>':''}<th>Totaal</th></tr></thead>
+          <tbody>${famOrder.map(i=>`<tr><td><span class="dot" style="background:${FAM[i].hue};margin-right:6px"></span>${esc(FAM[i].n)}</td>${res.P?`<td>${res.P.fC[i]}</td><td>${res.P.fQ[i]}</td><td>${res.P.fS[i]}</td>`:''}<td><b style="font-weight:500">${res.f[i]}</b></td></tr>`).join('')}</tbody>
+        </table></div>
+        <p><b style="font-weight:500">2. Het element.</b> Elk antwoord in deel 1 geeft 2 punten, elke gekozen lievelingskleur 1 punt voor het element waar hij bij hoort. Elk element krijgt een vaste basis mee, zodat een voorkeur niet alles overheerst.</p>
+        <div class="tbl-wrap"><table style="min-width:0">
+          <thead><tr><th>Element</th>${res.P?'<th>Kleuren</th><th>Vragen</th>':''}<th>Punten</th><th>Aandeel</th></tr></thead>
+          <tbody>${EL.map((x,i)=>`<tr><td>${x.n}</td>${res.P?`<td>${res.P.eC[i]}</td><td>${res.P.eQ[i]}</td>`:''}<td>${res.e[i]}</td><td><b style="font-weight:500">${pct(r.ep[i])}</b></td></tr>`).join('')}</tbody>
+        </table></div>
+        <p><b style="font-weight:500">3. Familie en element samen.</b> De score van een kleur is de familiescore (met 1 basispunt) maal het aandeel van het element. De vier hoogste vormen de blauwdruk:</p>
+        <div class="tbl-wrap"><table style="min-width:0">
+          <thead><tr><th>Kleur</th><th>Familie</th><th>Element</th><th>Score</th></tr></thead>
+          <tbody>${r.types.slice(0,6).map((x,i)=>{const t=T(x,true);return `<tr${i<4?' style="font-weight:500"':''}><td><span class="dot" style="background:${t.hex};border:1px solid rgba(39,68,156,.2);margin-right:6px"></span>${esc(t.kleur)}</td><td>${esc(FAM[x.f].n)} ${num(r.fs[x.f])}</td><td>${EL[x.e].n} ${pct(r.ep[x.e])}</td><td>${num(x.s)}</td></tr>`}).join('')}</tbody>
+        </table></div>
+        <p><b style="font-weight:500">4. Gelijke stand.</b> Liggen de twee hoogste kleuren binnen 5 procent van elkaar, dan tonen we ze allebei. Bij precies gelijke punten geeft de superkracht de doorslag.</p>
+        <p><b style="font-weight:500">5. De balanskleur.</b> Rood en Groen, Oranje en Blauw, Geel en Paars, Turkoois en Bruin, Roze en Zwart-Wit zijn elkaars tegenpool. Net als Vuur en Water, Aarde en Lucht. De balanskleur is de tegenpool op beide.</p>
+      </section>
+
+      <section class="res">
+        <div><div class="eyebrow">Bewaren en delen</div><h2 style="margin-top:6px">Rapportlink en kleurcode</h2></div>
+        <p>Met de rapportlink open je deze uitslag later opnieuw, of stuur je hem naar de andere ouder. Met de kleurcode zet je ${nm} in het gezinsbeeld.</p>
+        <div class="code" id="rlink">${esc(kidLink(code))}</div>
+        <div class="row"><button class="btn accent" id="copyl">Kopieer rapportlink</button></div>
+        <div class="toast" id="toastl" role="status"></div>
+        <div class="code" id="code">${esc(code)}</div>
+        <div class="row">
+          <button class="btn" id="copy">Kopieer kleurcode</button>
+          <button class="btn accent" id="add" ${inFam?'disabled':''}>${inFam?'Staat in het gezinsbeeld':'Zet in het gezinsbeeld'}</button>
+          <button class="btn ghost" id="fam">Naar het gezinsbeeld</button>
+          <button class="btn ghost" id="again">Nieuw kind</button>
+        </div>
+        <div class="toast" id="toast" role="status"></div>
+      </section>
+      <section class="res"><div class="box mint"><p>Bloeikleur Kids is een werkvorm van Blooming Stories, gebaseerd op de Persoonlijke Kracht Methodiek. Meer weten? Kijk op www.bloomingstories.nl.</p></div></section>
+    </div>`;
+
+  $app.innerHTML=`
+    <div class="tabs" role="tablist">
+      <button role="tab" class="tab ${tab==='kind'?'on':''}" id="tk" aria-selected="${tab==='kind'}">Voor ${nm}</button>
+      <button role="tab" class="tab ${tab==='ouder'?'on':''}" id="to" aria-selected="${tab==='ouder'}">Voor ouders</button>
+    </div>
+    <div style="margin-top:22px">${tab==='kind'?kidTab:parentTab}</div>`;
+  document.getElementById('tk').onclick=()=>go(()=>viewResult(res,'kind',shared));
+  document.getElementById('to').onclick=()=>go(()=>viewResult(res,'ouder',shared));
+  const tp=document.getElementById('toParent');if(tp)tp.onclick=()=>go(()=>viewResult(res,'ouder',shared));
+  if(tab!=='ouder')return;
+  const toast=t=>{document.getElementById('toast').textContent=t};
+  document.getElementById('copyl').onclick=()=>copyText(kidLink(code),document.getElementById('toastl'),document.getElementById('rlink'));
+  document.getElementById('copy').onclick=()=>copyText(code,document.getElementById('toast'),document.getElementById('code'));
+  document.getElementById('add').onclick=()=>{if(!gezin.includes(code)){gezin.push(code);store.set(gezin)}const bt=document.getElementById('add');bt.disabled=true;bt.textContent='Staat in het gezinsbeeld';toast('Toegevoegd aan het gezinsbeeld.')};
+  document.getElementById('fam').onclick=()=>go(()=>viewFamily());
+  document.getElementById('again').onclick=()=>{S.name='';go(viewIntro)};
+}
+
+/* ============ GEZINSBEELD ============ */
+function viewFamily(sharedCodes){
+  const shared=!!sharedCodes;
+  const rows=(shared?sharedCodes:gezin).map(c=>({code:c,p:parseCode(c)})).filter(x=>x.p);
+  rows.forEach(x=>{x.kid=x.p.mode==='K';x.r=compute(x.p.e,x.p.f,x.p.tb);x.t=T(x.r.main,x.kid);x.b=T(x.r.bal,x.kid)});
+  let body='';
+  if(rows.length){
+    const n=rows.length;
+    const ep=[0,1,2,3].map(i=>rows.reduce((a,x)=>a+x.r.ep[i],0)/n);
+    const fs=[...FAM.keys()].map(i=>rows.reduce((a,x)=>a+x.r.fs[i],0)/n);
+    const types=[];fs.forEach((sc,fi)=>ep.forEach((p,ei)=>types.push({f:fi,e:ei,s:sc*p})));types.sort((a,c)=>c.s-a.s);
+    const main=types[0], m=T(main,true), bal={f:OPP_F[main.f],e:OPP_E[main.e]}, b=T(bal,true);
+    const veel=[0,1,2,3].filter(i=>ep[i]>=0.32), weinig=[0,1,2,3].filter(i=>ep[i]<0.20);
+    const pairs=[];
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const A=rows[i],B=rows[j];const famP=OPP_F[A.r.main.f]===B.r.main.f,elP=OPP_E[A.r.main.e]===B.r.main.e;if(famP||elP)pairs.push({A,B,famP,elP})}
+    pairs.sort((a,c)=>(c.famP+c.elP)-(a.famP+a.elP));
+    const brengers=rows.filter(x=>x.r.top.some(t=>t.f===bal.f)).map(x=>esc(x.p.name));
+    const vragen=[
+      `Herkennen jullie ${esc(m.kleur.toLowerCase())} als kleur van jullie gezin? Wanneer zie je hem het best?`,
+      'Ga het rondje langs: wat vind jij het mooiste aan de kleur van de ander?',
+      'Wanneer heb jij de balanskleur van iemand anders in het gezin nodig?'];
+    weinig.forEach(i=>vragen.push(['Wie hakt bij jullie de knoop door?','Hoe vragen jullie elkaar hoe het echt gaat?','Welk vast moment in de week zou jullie rust geven?','Wanneer dromen jullie samen over iets nieuws?'][i]));
+    veel.forEach(i=>vragen.push(`Waar helpt al dat ${EL[i].n} jullie gezin, en wanneer wordt het te veel?`));
+    vragen.push('Welke kleur zou jij een dagje willen lenen van iemand anders in het gezin?');
+    body=`
+    <section class="res">
+      <div class="box rose stack" style="gap:8px">
+        <h3>Zo lees je het gezinsbeeld</h3>
+        <p>Iedereen in huis heeft een eigen kleur. Samen geven ze de kleur van jullie gezin: waar jullie samen blij van worden en hoe jullie het liefst dingen doen. Je ziet ook wie elkaar aanvult, en waar het soms kan schuren.</p>
+        <p class="small">Kinderen staan met hun kindernaam in het overzicht, volwassenen met de naam uit Bloeikleur.</p>
+      </div>
+    </section>
+    <section class="res">
+      <div><div class="eyebrow">Samen · ${n} ${n===1?'persoon':'personen'}</div><h2 style="margin-top:6px">De kleur van jullie gezin</h2></div>
+      ${kidHero(m,'Gezinskleur')}
+      <p>Als gezin komen jullie het best tot bloei vanuit ${esc(FAM[main.f].n)} (${esc(FAM[main.f].w)}) en ${EL[main.e].n}. ${esc(KF[main.f].drijft.split('. ')[0].replace(/^(\S+) /,'$1 ')) }. ${esc(KE[main.e].how.split('. ')[0])}.</p>
+      <div class="box mint stack" style="gap:8px">
+        <h3>Balanskleur van het gezin: ${esc(b.kleur)}</h3>
+        <p>${esc(BAL[main.f][main.e])} ${brengers.length?`In jullie gezin ${brengers.length===1?'heeft':'hebben'} ${brengers.join(', ')} deze kracht al in ${brengers.length===1?'de':'hun'} blauwdruk.`:'Niemand in huis heeft deze kracht sterk in de blauwdruk. Een mooie om samen te oefenen.'} ${esc(KF[bal.f].aan)}</p>
+      </div>
+    </section>
+    <section class="res">
+      <div><div class="eyebrow">Wat ieder meebrengt</div><h2 style="margin-top:6px">Iedereen op een rij</h2></div>
+      <div class="stack" style="gap:12px">${rows.map((x,i)=>`<div class="bpc">
+        <div class="bph"><span class="sq" style="background:${x.t.hex}"></span><span class="eyebrow">${x.kid?'Kind':'Volwassene'} · ${EL[x.r.main.e].n} · ${esc(FAM[x.r.main.f].n)}</span>${shared?'':`<button class="x" data-del="${i}" aria-label="Verwijder ${esc(x.p.name)}" style="margin-left:auto">×</button>`}</div>
+        <h3>${esc(x.p.name)}: ${esc(x.t.kleur)}, ${esc(x.t.naam)}</h3>
+        <p class="small">${x.kid?esc(KF[x.r.main.f].drijft.split('. ').slice(1).join('. ')):esc(FAM[x.r.main.f].dr)+'. Motto: "'+esc(FAM[x.r.main.f].motto)+'".'}</p>
+        <div class="mini">${x.r.top.map(t=>`<span title="${esc(T(t).kleur)}" style="background:${T(t).hex}"></span>`).join('')}<span class="bal" title="Balans: ${esc(x.b.kleur)}" style="background:${x.b.hex}"></span></div>
+      </div>`).join('')}</div>
+    </section>
+    <section class="res">
+      <div><div class="eyebrow">Hoe jullie het doen</div><h2 style="margin-top:6px">De elementen in huis</h2></div>
+      <p>Vuur zet in gang, Water verbindt, Aarde geeft houvast en Lucht brengt ideeën. Een gezin heeft ze alle vier nodig.</p>
+      <div class="bars">${[3,0,1,2].map(i=>`<div class="bar ${veel.includes(i)?'top':''}"><span>${EL[i].n}</span><span class="trk"><i style="width:${Math.round(ep[i]/Math.max(...ep)*100)}%;background:${['#F15F3E','#27449C','#7A4A26','#B4DECD'][i]}"></i></span><span style="text-align:right">${pct(ep[i])}</span></div>`).join('')}</div>
+      ${veel.map(i=>`<div class="box mint"><h3>Veel ${EL[i].n}</h3><p style="margin-top:6px">${esc(KE[i].veel)}</p></div>`).join('')}
+      ${weinig.map(i=>`<div class="box rose"><h3>Weinig ${EL[i].n}</h3><p style="margin-top:6px">${esc(KE[i].weinig)}</p></div>`).join('')}
+      ${!veel.length&&!weinig.length?'<p>De elementen zijn mooi verdeeld in jullie gezin. Er is vaart, warmte, houvast en fantasie.</p>':''}
+    </section>
+    <section class="res">
+      <div><div class="eyebrow">Elkaar aanvullen</div><h2 style="margin-top:6px">Wie elkaar in balans houdt</h2></div>
+      <p>Als twee mensen elkaars tegenpool zijn, kan het soms schuren. Juist zij kunnen elkaar veel leren. Zeker tussen ouder en kind is dat goed om te weten: wat jij lastig vindt aan je kind, is soms precies wat jij zelf nog kunt leren.</p>
+      ${pairs.length?`<div class="stack" style="gap:12px">${pairs.slice(0,6).map(p=>{const A=p.A,B=p.B;let t='';
+        if(p.famP)t+=`${esc(A.p.name)} brengt ${esc(B.p.name)} ${esc(KF[A.r.main.f].balP)}. ${esc(B.p.name)} brengt ${esc(A.p.name)} ${esc(KF[B.r.main.f].balP)}. `;
+        if(p.elP)t+=`${esc(A.p.name)} doet het vanuit ${EL[A.r.main.e].n}, ${esc(B.p.name)} vanuit ${EL[B.r.main.e].n}. ${esc(KE[A.r.main.e].how.split('. ')[0])}, ${esc(KE[B.r.main.e].how.split('. ')[0])}.`;
+        return `<div class="bpc"><div class="bph"><span class="sq" style="background:${A.t.hex}"></span><span class="sq" style="background:${B.t.hex}"></span><span class="eyebrow">${p.famP&&p.elP?'Elkaars tegenpool':p.famP?'Tegenpool in wat je drijft':'Tegenpool in aanpak'}</span></div><h3>${esc(A.p.name)} en ${esc(B.p.name)}</h3><p class="small">${t}</p></div>`}).join('')}</div>`
+      :`<p>In jullie gezin zijn geen mensen elkaars directe tegenpool. Kijk samen wie de gezinsbalanskleur ${esc(b.kleur.toLowerCase())} kan brengen.</p>`}
+    </section>
+    <section class="res">
+      <div><div class="eyebrow">Aan tafel</div><h2 style="margin-top:6px">Om samen over te praten</h2></div>
+      <ol class="qs">${vragen.map(v=>`<li>${v}</li>`).join('')}</ol>
+    </section>
+    ${shared?'':`<section class="res"><div class="box rose stack" style="gap:10px">
+      <h3>Gezinsbeeld delen</h3>
+      <p>Met deze link opent iemand anders dit gezinsbeeld, bijvoorbeeld de andere ouder of opa en oma.</p>
+      <div class="code" id="glink">${esc(gezinLink(rows.map(x=>x.code)))}</div>
+      <div class="row"><button class="btn accent" id="copyg">Kopieer gezinslink</button></div>
+      <div class="toast" id="toastg" role="status"></div>
+    </div></section>`}`;
+  }
+  $app.innerHTML=`
+  <div class="stack" style="gap:22px">
+    <div>
+      <div class="eyebrow">Bloeikleur Kids · gezinsbeeld</div>
+      <h1 style="font-size:clamp(38px,7vw,58px);margin-top:10px">Ons gezin in kleur</h1>
+      <p class="tagline">Iedereen een eigen kleur, samen een palet.</p>
+    </div>
+    ${shared?'':`
+    ${rows.length?'':`<div class="box mint stack" style="gap:8px"><h3>Nog niemand in het gezinsbeeld</h3><p>Laat de kinderen de vragen doen en kies na afloop "Zet in het gezinsbeeld". Ouders vullen Bloeikleur voor volwassenen in en plakken hun kleurcode hieronder. Of laad een voorbeeldgezin.</p></div>`}
+    <div class="stack" style="gap:10px">
+      <label class="lbl" for="codes">Kleurcodes toevoegen</label>
+      <textarea id="codes" placeholder="Een code per regel, van kinderen of volwassenen"></textarea>
+      <div class="row">
+        <button class="btn" id="addc">Toevoegen</button>
+        <button class="btn ghost" id="ex">Voorbeeldgezin</button>
+        <button class="btn ghost" id="new">Nieuw kind</button>
+        ${rows.length?'<button class="btn ghost" id="clear">Gezinsbeeld leegmaken</button>':''}
+      </div>
+      <div class="toast" id="toast" role="status"></div>
+    </div>`}
+    ${body}
+    ${shared?'<section class="res"><div class="box mint"><p>Bloeikleur Kids is een werkvorm van Blooming Stories, gebaseerd op de Persoonlijke Kracht Methodiek. Meer weten? Kijk op www.bloomingstories.nl.</p></div></section>':''}
+  </div>`;
+  if(shared)return;
+  const cg=document.getElementById('copyg');if(cg)cg.onclick=()=>copyText(gezinLink(rows.map(x=>x.code)),document.getElementById('toastg'),document.getElementById('glink'));
+  document.getElementById('addc').onclick=()=>{
+    const lines=document.getElementById('codes').value.split(/\n+/).map(s=>s.trim()).filter(Boolean);let ok=0,bad=0;
+    lines.forEach(l=>{if(parseCode(l)){if(!gezin.includes(l)){gezin.push(l);ok++}}else bad++});store.set(gezin);viewFamily();
+    document.getElementById('toast').textContent=(ok?ok+' toegevoegd. ':'')+(bad?bad+' code'+(bad>1?'s':'')+' niet herkend.':'');
+  };
+  document.getElementById('ex').onclick=()=>{EXAMPLES.forEach(c=>{if(!gezin.includes(c))gezin.push(c)});store.set(gezin);viewFamily()};
+  document.getElementById('new').onclick=()=>{S.name='';go(viewIntro)};
+  const cl=document.getElementById('clear');if(cl)cl.onclick=()=>{if(cl.dataset.sure){gezin=[];store.set(gezin);viewFamily()}else{cl.dataset.sure='1';cl.textContent='Zeker weten? Klik nog een keer'}};
+  $app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{gezin.splice(+b.dataset.del,1);store.set(gezin);viewFamily()});
+}
+const EXAMPLES=[
+  makeCode('I',[3,9,4,14],[3,2,4,10,7,3,1,2,10,3],'Voorbeeld · Mama',[3,-1]),
+  makeCode('I',[12,4,9,3],[9,2,4,3,2,6,4,5,1,1],'Voorbeeld · Papa',[0,6]),
+  makeCode('K',[3,9,2,8],[1,2,1,9,4,0,1,6,3,2],'Voorbeeld · Sam',[3,-1]),
+  makeCode('K',[2,10,4,6],[0,1,2,1,6,1,0,1,11,4],'Voorbeeld · Noor',[8,-1])
+];
+
+/* ============ ROUTES ============ */
+function route(){
+  const h=location.hash||'';
+  if(h.startsWith('#kind-')){const p=parseCode(fromHex(h.slice(6))||'');if(p&&p.mode==='K')return go(()=>viewResult({mode:'K',name:p.name,e:p.e,f:p.f,tb:p.tb,P:p.P},'kind',true));}
+  if(h.startsWith('#gezin-')){const t=fromHex(h.slice(7));const codes=t?t.split('\n').filter(c=>parseCode(c)):[];if(codes.length)return go(()=>viewFamily(codes));}
+  go(viewIntro);
+}
+window.addEventListener('hashchange',()=>{if(/^#(kind|gezin)-/.test(location.hash||''))route()});
+route();
+</script>
+
+</body>
+</html>
