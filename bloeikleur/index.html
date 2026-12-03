@@ -162,6 +162,11 @@ footer.sig span{font-family:var(--f-display);font-style:italic;font-weight:700;f
   dl.facts dd{margin-bottom:10px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.howto{display:flex;gap:12px;align-items:flex-start}.howto p{margin:0}
+.rkx{flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:15px;color:#fff}
+.r1x{background:var(--royal)}.r2x{background:var(--portland)}
+.choosebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--royal-80)}
+.choosebar .r2x{margin-left:10px}
 </style>
 
 </head>
@@ -339,12 +344,17 @@ function viewIntro(){
       <label class="lbl" for="nm" id="nmlbl">${S.mode==='O'?'Naam organisatie of team':'Je naam'}</label>
       <input type="text" id="nm" maxlength="40" value="${esc(S.name)}" placeholder="${S.mode==='O'?'Bijvoorbeeld Stadsbibliotheek Schiedam':'Bijvoorbeeld Liesbeth'}">
     </div>
+    <div class="box rose stack" style="gap:10px">
+      <h3>Zo kies je</h3>
+      <div class="howto"><span class="rkx r1x">1</span><p>Tik eerst het antwoord dat het meest klopt.</p></div>
+      <div class="howto"><span class="rkx r2x">2</span><p>Herken je nog een antwoord? Tik dat daarna aan als tweede keus. Dat mag, en het maakt de uitslag preciezer.</p></div>
+      <p class="small">Nog een keer tikken haalt een keuze weg. Ga uit van hoe het nu echt is, op een goede dag. Het duurt zo'n tien minuten en we beginnen met een opwarmer: drie kleuren kiezen, puur op gevoel.</p>
+    </div>
     <div class="row">
       <button class="btn accent" id="start">Start de vragen</button>
       ${BEG?`<button class="btn ghost" id="togroup">Naar het sessieoverzicht${session.length?' ('+session.length+')':''}</button>`:''}
     </div>
     ${BEG?`<div class="begbar"><span>Begeleidersweergave: je ziet het volledige rapport en het sessieoverzicht. Deelnemers krijgen de link zonder #begeleider en zien alleen hun kleurcode.</span><button class="btn ghost small-btn" id="leave">Bekijk als deelnemer</button></div>`:''}
-    <p class="small muted">Zo'n tien minuten. Kies bij elke vraag wat het meest klopt, en eventueel wat daarna komt. Ga uit van hoe het nu echt is, op een goede dag. We beginnen met een opwarmer: drie kleuren kiezen, puur op gevoel.</p>
   </div>`;
   $app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{S.name=document.getElementById('nm').value;S.mode=b.dataset.mode;viewIntro()});
   document.getElementById('start').onclick=()=>{S.name=document.getElementById('nm').value.trim()||(S.mode==='O'?'Onze organisatie':'Ik');S.ansE=QE.map(()=>[]);S.ansF=QF.map(()=>[]);S.ansC=[];S.step=0;go(viewQ)};
@@ -372,10 +382,11 @@ function viewQ(){
       <span class="small muted" style="font-variant-numeric:tabular-nums">Vraag ${nr} van ${isE?QE.length:QF.length}</span>
     </div>
     <div class="qtext">${esc(W(q.o,q.i))}</div>
+    <div class="choosebar"><span class="rkx r1x">1</span>meest herkenbaar <span class="rkx r2x">2</span>tweede keus (mag ook)</div>
     <div class="opts" role="group">
       ${ord.map(k=>{const txt=isE?q.a[k]:q.a[k][1];const r=ans.indexOf(k);return `<button class="opt ${r===0?'r1':r===1?'r2':''}" data-k="${k}" id="opt-${st}-${k}" aria-pressed="${r>-1}"><span class="rk">${r>-1?r+1:''}</span><span>${esc(txt)}</span></button>`}).join('')}
     </div>
-    <p class="hint">${q.hint?esc(q.hint)+' ':''}Tik wat het meest klopt (1). Tik daarna eventueel je tweede keus (2). Nog een keer tikken haalt een keuze weg.</p>
+    ${q.hint?`<p class="hint">${esc(q.hint)}</p>`:''}${ans.length===1?`<p class="hint" style="color:var(--portland)">Herken je nog een antwoord? Tik het aan als tweede keus.</p>`:''}
     <div class="nav">
       <button class="btn ghost" id="back">Terug</button>
       <button class="btn" id="next" ${ans.length?'':'disabled'}>${st===TOTAL-1?'Naar de uitslag':'Volgende'}</button>
